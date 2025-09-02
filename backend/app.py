@@ -707,7 +707,45 @@ async def fndocker(request: Request):
 
         if req_data["method"] == "stopall":
             print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
-            res_stop_vllm_container = await stop_vllm_container()
+            print(f' * ! * ! * trying to stop all req_data: {req_data} ....   ')
+            print(f' * ! * ! * trying to stop all req_data["toload"]: {req_data["toload"]} ....   ')
+            container_to_load = f'/container_{image}'
+            print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
+            try:
+                print(f' -> stop_vllm_container')
+                res_container_list = client.containers.list(all=True)
+                print(f'-> mhmmhmhmh 1')
+
+                containers_running = [c for c in res_container_list if c.name not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                print(f'-> found total vLLM running containers: {len(containers_running)}')
+                while len(containers_running) > 0:
+                    print(f'stopping all vLLM containers...')
+                    for vllm_container in containers_running:
+                        print(f'-> stopping container {vllm_container.name}...')
+                        vllm_container.stop()
+                        vllm_container.wait()
+                    res_container_list = client.containers.list(all=True)
+                    containers_running = [c for c in container_list if c.name not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                print(f'-> all vLLM containers stopped successfully')
+
+                container_to_load_not_running = [c for c in container_list if c.name in [f'{container_to_load}'] and c.status != "running"] 
+
+                print(f'-> all vLLM containers stopped. to load??? container_to_load_not_running: {container_to_load_not_running}')
+                print(f'-> all vLLM containers stopped. to load??? len(container_to_load_not_running): {len(container_to_load_not_running)}')
+                if len(container_to_load_not_running) > 0:
+                    for vllm_container in container_to_load_not_running:
+                        print(f'-> starting container {vllm_container.name}...')
+                        vllm_container.start()
+                        vllm_container.wait()
+                        print(f'-> container {container_to_load} started!')
+
+                return 200
+            except Exception as e:
+                print(f'-> error e: {e}') 
+                return 520
+
+
+
             print(f' * ! * ! * trying to stop all containers res: {res_stop_vllm_container}  ')
 
             if res_stop_vllm_container == 200:

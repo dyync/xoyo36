@@ -988,7 +988,9 @@ def image_generate(image_model,image_prompt,image_device,image_compute_type):
             print(f'[image_generate] IMAGE IS NOT RUNNING ... STOPPING ALL ...')
             logging.info(f'[image_generate] IMAGE IS NOT RUNNING ... STOPPING ALL ...')
             backend_stopall_response = requests.post(BACKEND_URL, json={
-                "method":"stopall"
+                "method":"stopall",
+                "toload":"image",
+                "current":CONTAINER_RUNNING
             }, timeout=60)
             print(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
             logging.info(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
@@ -1023,7 +1025,7 @@ def image_generate(image_model,image_prompt,image_device,image_compute_type):
                 print(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
                 logging.info(f'[image_generate] >> status: "ok" ... starting to generate image .... ')
       
-                response = await requests.post(IMAGE_URL, json={
+                response = requests.post(IMAGE_URL, json={
                     "method": "generate_image",
                     "image_model": image_model,
                     "image_prompt": image_prompt,
@@ -2352,8 +2354,8 @@ def create_app():
         @gr.render(inputs=[container_state])
         def render_container(container_list):
             if container_list:
-                docker_container_list_sys_running = [c for c in container_list if c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]                
-                docker_container_list_vllm_running = [c for c in docker_container_list if c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+                docker_container_list_sys_running = [c for c in container_list if c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend']]                
+                docker_container_list_vllm_running = [c for c in docker_container_list if c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend']]
                 
                 with gr.Accordion(("System Container"), open=False, visible=True) as acc_prompt:
                     with gr.Tabs() as tabs:
