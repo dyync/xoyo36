@@ -709,14 +709,14 @@ async def fndocker(request: Request):
             print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
             print(f' * ! * ! * trying to stop all req_data: {req_data} ....   ')
             print(f' * ! * ! * trying to stop all req_data["toload"]: {req_data["toload"]} ....   ')
-            container_to_load = f'/container_{image}'
+            container_to_load = f'container_{req_data["toload"]}'
             print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
             try:
                 print(f' -> stop_vllm_container')
                 res_container_list = client.containers.list(all=True)
                 print(f'-> mhmmhmhmh 1')
 
-                containers_running = [c for c in res_container_list if c.name not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
                 print(f'-> found total vLLM running containers: {len(containers_running)}')
                 while len(containers_running) > 0:
                     print(f'stopping all vLLM containers...')
